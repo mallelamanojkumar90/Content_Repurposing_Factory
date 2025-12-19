@@ -1,0 +1,23 @@
+# Core CrewAI Framework
+crewai>=0.28.0
+crewai-tools>=0.2.0
+
+# LangChain Dependencies
+langchain>=0.1.0
+langchain-openai>=0.0.5
+langchain-community>=0.0.20
+
+# YouTube Transcript API
+youtube-transcript-api>=0.6.1
+
+# Additional Dependencies
+pydantic>=2.0.0
+openai>=1.0.0
+python-dotenv>=1.0.0
+
+# Optional but recommended
+tiktoken>=0.5.0
+
+# Web Server (for UI)
+flask>=3.0.0
+flask-cors>=4.0.0

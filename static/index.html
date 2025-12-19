@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Content Repurposing Factory 🏭</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="background-gradient"></div>
+
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="logo">
+          <span class="logo-icon">🏭</span>
+          <h1>Content Repurposing Factory</h1>
+        </div>
+        <p class="tagline">
+          Transform YouTube videos into blog posts and social media content with
+          AI
+        </p>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Input Section -->
+        <section class="input-section glass-card" id="inputSection">
+          <h2>🎬 Start Creating Content</h2>
+
+          <form id="contentForm">
+            <div class="form-group">
+              <label for="youtubeUrl">
+                <span class="label-icon">🔗</span>
+                YouTube URL
+              </label>
+              <input
+                type="text"
+                id="youtubeUrl"
+                name="youtubeUrl"
+                placeholder="https://www.youtube.com/watch?v=..."
+                required
+              />
+              <small class="input-hint"
+                >Paste any YouTube video URL with captions/subtitles</small
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="model">
+                <span class="label-icon">🤖</span>
+                AI Model
+              </label>
+              <select id="model" name="model">
+                <option value="gpt-4o-mini">
+                  GPT-4o Mini (Fast & Efficient)
+                </option>
+                <option value="gpt-4">GPT-4 (Highest Quality)</option>
+                <option value="gpt-4o">GPT-4o (Optimized)</option>
+                <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Budget)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary" id="generateBtn">
+              <span class="btn-icon">✨</span>
+              Generate Content
+            </button>
+          </form>
+        </section>
+
+        <!-- Progress Section -->
+        <section
+          class="progress-section glass-card hidden"
+          id="progressSection"
+        >
+          <h2>🔄 Processing Your Video</h2>
+
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+
+          <div class="progress-steps">
+            <div class="step" id="step1">
+              <span class="step-icon">📹</span>
+              <span class="step-text">Extracting Transcript</span>
+            </div>
+            <div class="step" id="step2">
+              <span class="step-icon">📝</span>
+              <span class="step-text">Writing Blog Post</span>
+            </div>
+            <div class="step" id="step3">
+              <span class="step-icon">🚀</span>
+              <span class="step-text">Creating Social Content</span>
+            </div>
+          </div>
+
+          <p class="progress-message" id="progressMessage">
+            Starting content generation...
+          </p>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section glass-card hidden" id="resultsSection">
+          <h2>✅ Content Generated Successfully!</h2>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="blog">📝 Blog Post</button>
+            <button class="tab-btn" data-tab="twitter">
+              🐦 Twitter Thread
+            </button>
+            <button class="tab-btn" data-tab="linkedin">
+              💼 LinkedIn Post
+            </button>
+          </div>
+
+          <div class="tab-content">
+            <div class="tab-pane active" id="blog">
+              <div class="content-header">
+                <h3>SEO-Optimized Blog Post</h3>
+                <button class="btn-copy" data-target="blogContent">
+                  <span>📋</span> Copy
+                </button>
+              </div>
+              <div class="content-box" id="blogContent">
+                <!-- Blog content will be inserted here -->
+              </div>
+            </div>
+
+            <div class="tab-pane" id="twitter">
+              <div class="content-header">
+                <h3>Twitter Thread (5 Tweets)</h3>
+                <button class="btn-copy" data-target="twitterContent">
+                  <span>📋</span> Copy
+                </button>
+              </div>
+              <div class="content-box" id="twitterContent">
+                <!-- Twitter content will be inserted here -->
+              </div>
+            </div>
+
+            <div class="tab-pane" id="linkedin">
+              <div class="content-header">
+                <h3>LinkedIn Post</h3>
+                <button class="btn-copy" data-target="linkedinContent">
+                  <span>📋</span> Copy
+                </button>
+              </div>
+              <div class="content-box" id="linkedinContent">
+                <!-- LinkedIn content will be inserted here -->
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-secondary" id="newContentBtn">
+            <span>🔄</span> Generate New Content
+          </button>
+        </section>
+
+        <!-- Error Section -->
+        <section class="error-section glass-card hidden" id="errorSection">
+          <h2>❌ Oops! Something Went Wrong</h2>
+          <div class="error-message" id="errorMessage"></div>
+          <button class="btn-secondary" id="retryBtn">
+            <span>🔄</span> Try Again
+          </button>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p>Powered by CrewAI & OpenAI | Built with ❤️</p>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
