@@ -44,8 +44,7 @@ Examples:
         '--model',
         type=str,
         default='gpt-4o-mini',
-        choices=['gpt-4o-mini', 'gpt-4', 'gpt-4o', 'gpt-3.5-turbo'],
-        help='LLM model to use (default: gpt-4o-mini)'
+        help='LLM model to use (e.g., gpt-4, claude-3-opus, gemini-pro, llama3-70b-8192)'
     )
     
     parser.add_argument(

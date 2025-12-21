@@ -83,11 +83,17 @@ def generate_content():
                 'error': 'Invalid YouTube URL'
             }), 400
         
-        # Check for API key
-        if not os.getenv('OPENAI_API_KEY'):
+        # Check for API keys
+        api_keys = [
+            os.getenv('OPENAI_API_KEY'),
+            os.getenv('ANTHROPIC_API_KEY'),
+            os.getenv('GOOGLE_API_KEY'),
+            os.getenv('GROQ_API_KEY')
+        ]
+        if not any(api_keys):
             return jsonify({
                 'success': False,
-                'error': 'OPENAI_API_KEY not configured. Please set it in your .env file.'
+                'error': 'No LLM API keys configured. Please set at least one of (OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY, GROQ_API_KEY) in your .env file.'
             }), 500
         
         # Create factory and generate content

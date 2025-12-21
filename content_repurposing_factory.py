@@ -12,8 +12,8 @@ from crewai import Agent, Task, Crew, Process
 from crewai.tools import BaseTool
 from pydantic import BaseModel, Field
 from youtube_transcript_api import YouTubeTranscriptApi
-from langchain_openai import ChatOpenAI
 import re
+from llm_manager import get_llm
 
 
 # ============================================================================
@@ -145,7 +145,7 @@ class YouTubeTranscriptTool(BaseTool):
 # AGENTS DEFINITION
 # ============================================================================
 
-def create_content_researcher() -> Agent:
+def create_content_researcher(llm=None) -> Agent:
     """
     Agent 1: The Content Researcher
     Analyzes YouTube videos and extracts key insights.
@@ -163,12 +163,13 @@ def create_content_researcher() -> Agent:
             "include specific quotes, technical concepts, and actionable takeaways."
         ),
         tools=[YouTubeTranscriptTool()],
-        verbose=True,
-        allow_delegation=False
+        verbose=False,
+        allow_delegation=False,
+        llm=llm
     )
 
 
-def create_blog_editor() -> Agent:
+def create_blog_editor(llm=None) -> Agent:
     """
     Agent 2: The Blog Editor
     Transforms research into engaging blog posts.
@@ -186,12 +187,13 @@ def create_blog_editor() -> Agent:
             "clear, informative, and engaging, making complex technical topics accessible to "
             "a broad audience."
         ),
-        verbose=True,
-        allow_delegation=False
+        verbose=False,
+        allow_delegation=False,
+        llm=llm
     )
 
 
-def create_social_media_strategist() -> Agent:
+def create_social_media_strategist(llm=None) -> Agent:
     """
     Agent 3: The Social Media Strategist
     Creates viral social media content from blog posts.
@@ -209,8 +211,9 @@ def create_social_media_strategist() -> Agent:
             "You also excel at creating professional LinkedIn posts that drive engagement in "
             "B2B contexts. Your content consistently performs above average in reach and engagement."
         ),
-        verbose=True,
-        allow_delegation=False
+        verbose=False,
+        allow_delegation=False,
+        llm=llm
     )
 
 
@@ -321,12 +324,12 @@ class ContentRepurposingFactory:
             llm_model: The LLM model to use (default: gpt-4o-mini)
         """
         self.youtube_url = youtube_url
-        self.llm = ChatOpenAI(model=llm_model, temperature=0.7)
+        self.llm = get_llm(model_name=llm_model, temperature=0.7)
         
         # Create agents
-        self.researcher = create_content_researcher()
-        self.blog_editor = create_blog_editor()
-        self.social_strategist = create_social_media_strategist()
+        self.researcher = create_content_researcher(llm=self.llm)
+        self.blog_editor = create_blog_editor(llm=self.llm)
+        self.social_strategist = create_social_media_strategist(llm=self.llm)
         
         # Create tasks
         self.research_task = create_research_task(self.researcher, youtube_url)
@@ -338,7 +341,7 @@ class ContentRepurposingFactory:
             agents=[self.researcher, self.blog_editor, self.social_strategist],
             tasks=[self.research_task, self.blog_task, self.social_task],
             process=Process.sequential,
-            verbose=True
+            verbose=False
         )
     
     def run(self) -> dict:
