@@ -2,13 +2,34 @@
 
 An intelligent **Agentic Workflow System** built with **CrewAI** that automatically transforms YouTube videos into multiple content formats: SEO-optimized blog posts, Twitter threads, and LinkedIn posts.
 
+## 🚀 Quick Start
+
+```bash
+# 1. Install dependencies
+uv pip install -r requirements.txt
+
+# 2. Configure API key (choose one or more)
+cp .env.example .env
+# Edit .env and add: OPENAI_API_KEY=sk-... (or other providers)
+
+# 3. Start the web server
+python web_server.py
+
+# 4. Open browser → http://localhost:5000
+# 5. Paste YouTube URL → Click Generate → Get your content!
+```
+
+**That's it!** 🎉 Your blog post, Twitter thread, and LinkedIn post will be ready in minutes.
+
 ## 🌟 Features
 
 ✅ **Robust Transcript Extraction** - Works with auto-generated captions, manual captions, and multiple languages  
 ✅ **Complete Content Package** - Blog post + Twitter thread + LinkedIn post in one go  
 ✅ **Beautiful Web UI** - Modern glassmorphism design with real-time progress tracking  
 ✅ **CLI Support** - Command-line interface for automation  
-✅ **Multiple LLM Models** - Support for GPT-4, GPT-4o-mini, and more
+✅ **Multiple LLM Providers** - Support for OpenAI (GPT-4, GPT-4o-mini), Anthropic (Claude), Google (Gemini), and Groq (Llama)  
+✅ **Automatic Fallback** - Intelligent fallback to available LLM providers if primary fails  
+✅ **Flexible Configuration** - Easy environment-based configuration for all providers
 
 ## 🌐 Web Interface (Recommended)
 
@@ -110,7 +131,11 @@ YouTube URL → Transcript Extraction → Content Analysis → Blog Writing → 
 
 - Python 3.8+
 - [uv](https://github.com/astral-sh/uv) - Fast Python package installer
-- OpenAI API key
+- At least one LLM provider API key:
+  - **OpenAI** (recommended) - [Get API Key](https://platform.openai.com/api-keys)
+  - **Anthropic** (Claude) - [Get API Key](https://console.anthropic.com/)
+  - **Google** (Gemini) - [Get API Key](https://makersuite.google.com/app/apikey)
+  - **Groq** (Llama) - [Get API Key](https://console.groq.com/)
 
 ### Setup
 
@@ -138,7 +163,11 @@ uv pip install -r requirements.txt
 
 # 6. Set up environment variables
 cp .env.example .env
-# Edit .env and add your OPENAI_API_KEY
+# Edit .env and add at least one API key:
+# OPENAI_API_KEY=sk-...
+# ANTHROPIC_API_KEY=sk-ant-...
+# GOOGLE_API_KEY=...
+# GROQ_API_KEY=gsk_...
 ```
 
 ## 💻 Usage
@@ -153,11 +182,20 @@ python web_server.py
 ### Option 2: Command Line
 
 ```bash
-# Basic usage
+# Basic usage (uses default model from .env or gpt-4o-mini)
 python repurpose.py "https://www.youtube.com/watch?v=VIDEO_ID"
 
-# Use different model
+# Use specific OpenAI model
 python repurpose.py "https://www.youtube.com/watch?v=VIDEO_ID" --model gpt-4
+
+# Use Anthropic Claude
+python repurpose.py "https://www.youtube.com/watch?v=VIDEO_ID" --model claude-3-5-sonnet-20241022
+
+# Use Google Gemini
+python repurpose.py "https://www.youtube.com/watch?v=VIDEO_ID" --model gemini-1.5-pro
+
+# Use Groq Llama
+python repurpose.py "https://www.youtube.com/watch?v=VIDEO_ID" --model llama3-70b-8192
 
 # Custom output directory
 python repurpose.py "https://www.youtube.com/watch?v=VIDEO_ID" --output my_content
@@ -171,10 +209,22 @@ python repurpose.py --help
 ```python
 from content_repurposing_factory import ContentRepurposingFactory
 
-# Initialize
+# Initialize with OpenAI
 factory = ContentRepurposingFactory(
     youtube_url="https://www.youtube.com/watch?v=VIDEO_ID",
-    llm_model="gpt-4o-mini"  # or "gpt-4"
+    llm_model="gpt-4o-mini"
+)
+
+# Or use Claude
+factory = ContentRepurposingFactory(
+    youtube_url="https://www.youtube.com/watch?v=VIDEO_ID",
+    llm_model="claude-3-5-sonnet-20241022"
+)
+
+# Or use Gemini
+factory = ContentRepurposingFactory(
+    youtube_url="https://www.youtube.com/watch?v=VIDEO_ID",
+    llm_model="gemini-1.5-flash"
 )
 
 # Generate and save
@@ -191,16 +241,74 @@ Content_Repurposing_Factory/
 │   └── app.js                      # Frontend logic
 ├── web_server.py                   # Flask backend
 ├── content_repurposing_factory.py  # Core CrewAI logic
+├── llm_manager.py                  # Multi-LLM provider manager
 ├── transcript_extractor.py         # Robust transcript extraction
 ├── repurpose.py                    # CLI script
 ├── requirements.txt                # Dependencies
 ├── .env.example                    # Environment template
+├── .env                            # Your API keys (git-ignored)
 ├── WEB_UI_GUIDE.md                 # Web UI documentation
 ├── TRANSCRIPT_TROUBLESHOOTING.md   # Transcript help
+├── LLM_TROUBLESHOOTING.md          # LLM configuration help
 └── output/                         # Generated content
 ```
 
 ## 🔧 Technical Details
+
+### Multi-LLM Provider Support
+
+The system supports multiple LLM providers with automatic fallback:
+
+#### Supported Providers
+
+1. **OpenAI** (Default)
+
+   - Models: `gpt-4o-mini`, `gpt-4o`, `gpt-4`, `gpt-3.5-turbo`
+   - Best for: General-purpose content generation
+   - Cost: Moderate
+
+2. **Anthropic (Claude)**
+
+   - Models: `claude-3-5-sonnet-20241022`, `claude-3-opus-20240229`
+   - Best for: High-quality, nuanced content
+   - Cost: Higher
+
+3. **Google (Gemini)**
+
+   - Models: `gemini-1.5-pro`, `gemini-1.5-flash`
+   - Best for: Fast, cost-effective generation
+   - Cost: Lower
+
+4. **Groq (Llama)**
+   - Models: `llama3-70b-8192`, `llama3-8b-8192`, `mixtral-8x7b-32768`
+   - Best for: Open-source, fast inference
+   - Cost: Very low
+
+#### Automatic Fallback
+
+If your primary model fails, the system automatically tries other configured providers:
+
+```python
+# Example: If GPT-4 fails, it tries Claude, then Gemini, then Groq
+factory = ContentRepurposingFactory(
+    youtube_url="...",
+    llm_model="gpt-4"  # Will fallback if this fails
+)
+```
+
+#### Configuration
+
+Set API keys in `.env`:
+
+```bash
+# Configure one or more providers
+OPENAI_API_KEY=sk-...
+ANTHROPIC_API_KEY=sk-ant-...
+GOOGLE_API_KEY=...
+GROQ_API_KEY=gsk_...
+```
+
+The system will use the first available provider if none is specified.
 
 ### Enhanced Transcript Extraction
 
@@ -217,10 +325,13 @@ The system uses a robust multi-method approach:
 
 - **crewai** - Agentic workflow framework
 - **langchain** - LLM orchestration
+- **langchain-openai** - OpenAI integration
+- **langchain-anthropic** - Anthropic integration
+- **langchain-google-genai** - Google Gemini integration
+- **langchain-groq** - Groq integration
 - **youtube-transcript-api** - Transcript extraction
 - **flask** - Web server
 - **flask-cors** - CORS support
-- **openai** - LLM provider
 - **python-dotenv** - Environment management
 
 ## 📝 Output Format
@@ -252,10 +363,15 @@ The system uses a robust multi-method approach:
 
 ## ⚠️ Important Notes
 
-- **API Costs**: Multiple LLM calls are made. Monitor your usage.
+- **API Costs**: Multiple LLM calls are made. Costs vary by provider:
+  - **OpenAI**: ~$0.01-0.05 per video (gpt-4o-mini)
+  - **Anthropic**: ~$0.05-0.15 per video (Claude)
+  - **Google**: ~$0.005-0.02 per video (Gemini)
+  - **Groq**: Very low cost (Llama models)
 - **Video Requirements**: Videos must have captions/subtitles.
 - **Best Results**: Use videos from educational channels, TED Talks, tech tutorials.
-- **Rate Limits**: Respect YouTube and OpenAI rate limits.
+- **Rate Limits**: Respect YouTube and LLM provider rate limits.
+- **Fallback**: System automatically tries other providers if primary fails.
 
 ## 🐛 Troubleshooting
 
@@ -269,14 +385,32 @@ See [TRANSCRIPT_TROUBLESHOOTING.md](TRANSCRIPT_TROUBLESHOOTING.md) for detailed 
 - Try TED Talks or Khan Academy videos (always have captions)
 - Check if video is public and not age-restricted
 
+### LLM Provider Issues
+
+See [LLM_TROUBLESHOOTING.md](LLM_TROUBLESHOOTING.md) for detailed help.
+
+**Quick Tips:**
+
+- Ensure at least one API key is configured in `.env`
+- Check API key format (should not start with "YOUR-")
+- Verify API key is valid and has credits
+- Try using a different provider if one fails
+- Check console output for specific error messages
+
 ### API Key Issues
 
 ```bash
 # Verify .env file exists
 cat .env
 
-# Should contain:
+# Should contain at least one valid key:
 OPENAI_API_KEY=sk-...
+# or
+ANTHROPIC_API_KEY=sk-ant-...
+# or
+GOOGLE_API_KEY=...
+# or
+GROQ_API_KEY=gsk_...
 ```
 
 ### Web Server Issues
@@ -319,12 +453,35 @@ def create_blog_writing_task(agent: Agent) -> Task:
 
 ### Use Different LLM
 
-```python
-# In ContentRepurposingFactory.__init__
-from langchain_anthropic import ChatAnthropic
+The system now supports multiple providers out of the box. Just configure the API key and use the model name:
 
-self.llm = ChatAnthropic(model="claude-3-opus")
+```python
+# OpenAI
+factory = ContentRepurposingFactory(
+    youtube_url="...",
+    llm_model="gpt-4o-mini"
+)
+
+# Anthropic Claude
+factory = ContentRepurposingFactory(
+    youtube_url="...",
+    llm_model="claude-3-5-sonnet-20241022"
+)
+
+# Google Gemini
+factory = ContentRepurposingFactory(
+    youtube_url="...",
+    llm_model="gemini-1.5-pro"
+)
+
+# Groq Llama
+factory = ContentRepurposingFactory(
+    youtube_url="...",
+    llm_model="llama3-70b-8192"
+)
 ```
+
+For advanced customization, see `llm_manager.py`.
 
 ## 📚 Resources
 

@@ -13,7 +13,7 @@ from crewai.tools import BaseTool
 from pydantic import BaseModel, Field
 from youtube_transcript_api import YouTubeTranscriptApi
 import re
-from llm_manager import get_llm
+from llm_manager import get_llm_with_fallback
 
 
 # ============================================================================
@@ -324,7 +324,7 @@ class ContentRepurposingFactory:
             llm_model: The LLM model to use (default: gpt-4o-mini)
         """
         self.youtube_url = youtube_url
-        self.llm = get_llm(model_name=llm_model, temperature=0.7)
+        self.llm = get_llm_with_fallback(model_name=llm_model, temperature=0.7)
         
         # Create agents
         self.researcher = create_content_researcher(llm=self.llm)
